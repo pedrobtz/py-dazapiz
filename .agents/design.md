@@ -1165,17 +1165,17 @@ does, which then makes the GitHub release for the tag with the
 version's `CHANGELOG.md` section as its notes and the wheel and sdist
 attached, as `py-dazflow`'s does (2026-11-26).
 
-Documentation site built with great-docs (Quarto) from `great-docs.yml`,
-`user_guide/` and the NumPy docstrings, deployed to GitHub Pages
+Documentation site built with great-docs (Quarto) from `docs/great-docs.yml`,
+`docs/user_guide/` and the NumPy docstrings, deployed to GitHub Pages
 (`https://pedrobtz.github.io/py-dazapiz/`) by `.github/workflows/docs.yml`
 on pushes to `main`, and built and linted (`great-docs lint`) on every
-pull request; great-docs 0.17.0 and Quarto 1.11.9 pinned, as `py-dazdiff`
+pull request; great-docs 0.18.0 and Quarto 1.11.9 pinned, as `py-dazdiff`
 does. The reference groups follow §5; `dazapiz.duckdb` (and `dazapiz.testing`) is listed by
 submodule-qualified names (`duckdb.tune`) and read by static analysis
 (`dynamic: false`), since `import dazapiz` does not import it. Guide code
 is never executed (it needs Azure); the Petstore walkthrough and the testing page include
-`examples/` code by line range, checked by a test. `great-docs.yml`
-and `user_guide/` are left out of the sdist (decided 2026-11-21, #27: the
+`examples/` code by line range, checked by a test. `docs/great-docs.yml`
+and `docs/user_guide/` are left out of the sdist (decided 2026-11-21, #27: the
 maintainer asked for the site as `py-dazdiff` has it).
 
 ## 8. Testing and validation

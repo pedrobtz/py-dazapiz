@@ -1,5 +1,5 @@
 # Great Docs configuration: https://posit-dev.github.io/great-docs/
-# The site's home page is README.md; guide pages live in user_guide/.
+# The site's home page is README.md; guide pages live in docs/user_guide/.
 
 display_name: dazapiz
 parser: numpy
