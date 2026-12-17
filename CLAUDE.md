@@ -28,9 +28,9 @@ uv run pyright                # strict type check of src/, examples/, tests/typi
 uv run python examples/petstore.py   # the Petstore example, against the public store
 DAZAPIZ_LIVE_HTTP=1 uv run pytest tests/manual/test_live_petstore.py  # its live test
 uv build                      # sdist and wheel into dist/
-uv run --python 3.13 --with great-docs==0.17.0 great-docs lint     # docstring checks
-uv run --python 3.13 --with great-docs==0.17.0 great-docs build    # site into great-docs/_site
-uv run --python 3.13 --with great-docs==0.17.0 great-docs preview  # serve it locally
+uv run --python 3.13 --with great-docs==0.18.0 great-docs lint     # docstring checks
+uv run --python 3.13 --with great-docs==0.18.0 great-docs build    # site into docs/_site
+uv run --python 3.13 --with great-docs==0.18.0 great-docs preview  # serve it locally
 ```
 
 The site build needs Quarto 1.11.9 on `PATH`.
@@ -74,8 +74,8 @@ GitHub Pages from `main` (great-docs and Quarto pinned).
   pydantic is a dev dependency (tests and `examples/`), never imported
   by `src/`.
 - `examples/` is repository-only: not in the sdist or the wheel.
-- The documentation site is `great-docs.yml` (API reference groups,
-  following design §5), `user_guide/*.qmd` (guide pages) and the NumPy
+- The documentation site is `docs/great-docs.yml` (API reference groups,
+  following design §5), `docs/user_guide/*.qmd` (guide pages) and the NumPy
   docstrings. A new public name gets a NumPy docstring (summary,
   `Parameters`, `Returns`, `Raises`, `Notes` saying what it wraps, a short
   `Examples`) and an entry in a `reference` group; `dazapiz.duckdb` names

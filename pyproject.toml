@@ -46,7 +46,7 @@ build-backend = "hatchling.build"
 exclude = [
     ".agents", ".github", "CLAUDE.md", "uv.lock", ".python-version", "typings",
     # The documentation site's sources (design §7), and the test that reads them.
-    "great-docs.yml", "user_guide", "tests/test_docs_snippets.py",
+    "docs", "tests/test_docs_snippets.py",
     # The Petstore example, its OpenAPI fixture and their CI test: repository-only
     # (design §7). The opt-in live test stays: it is collected and skipped.
     "examples", "tests/fixtures/petstore-openapi.*", "tests/test_petstore_example.py",

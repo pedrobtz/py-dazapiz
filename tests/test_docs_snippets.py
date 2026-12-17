@@ -1,6 +1,6 @@
 """The guide's code includes still point at the code they describe.
 
-`user_guide/*.qmd` include parts of `examples/` by line range
+`docs/user_guide/*.qmd` include parts of `examples/` by line range
 (`{{< include examples/petstore.py lines="61-81" >}}`), so the site shows the
 real code. A range does not move when the file is edited, so each include is
 preceded by `<!-- snippet: <first line> -->`, and this test checks that the
@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parent.parent
-GUIDE = ROOT / "user_guide"
+GUIDE = ROOT / "docs" / "user_guide"
 INCLUDE = re.compile(
     r"<!-- snippet: (?P<first>.+?) -->\n"
     r"\{\{< include (?P<path>\S+) lines=\"(?P<start>\d+)-(?P<end>\d+)\" >\}\}"
