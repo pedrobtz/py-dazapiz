@@ -26,71 +26,40 @@ env:
   UV_PYTHON_DOWNLOADS: automatic
 
 jobs:
-  lint:
+  # Lint and pytest are in https://github.com/pedrobtz/py-actions. `cache-path` keeps
+  # DuckDB's azure extension, so that not every job downloads it.
+  types:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v6
-      - run: uv run --frozen ruff check .
-      - run: uv run --frozen ruff format --check .
       # Strict type checking of src/, examples/ and tests/typing/ ([tool.pyright], design D55),
       # with the duckdb extra installed so dazapiz.duckdb is checked against its types.
       - run: uv run --frozen --all-extras pyright
 
   quick:
     if: ${{ !(github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')) }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v6
-        with:
-          python-version: "3.13"
-      # DuckDB's azure extension is downloaded once per DuckDB version (the one
-      # uv.lock, or the lowest resolution, installs) and restored from the cache.
-      - name: DuckDB version
-        id: duckdb
-        shell: bash
-        run: echo "version=$(uv run --frozen --all-extras python -c 'import duckdb; print(duckdb.__version__)')" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        with:
-          path: ~/.duckdb/extensions
-          key: duckdb-extensions-${{ runner.os }}-${{ runner.arch }}-${{ steps.duckdb.outputs.version }}
-      - run: uv run --frozen --all-extras pytest
+    uses: pedrobtz/py-actions/.github/workflows/tests.yml@v1
+    with:
+      linux: '["3.13"]'
+      uv-args: --all-extras
+      cache-path: ~/.duckdb/extensions
 
   test:
     if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
-    name: test (${{ matrix.os }}, ${{ matrix.python }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
-        # macOS runners are scarce, so macOS runs the oldest and newest Python only.
-        exclude:
-          - { os: macos-latest, python: "3.11" }
-          - { os: macos-latest, python: "3.12" }
-          - { os: macos-latest, python: "3.13" }
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v6
-        with:
-          python-version: ${{ matrix.python }}
-      # DuckDB's azure extension is downloaded once per DuckDB version (the one
-      # uv.lock, or the lowest resolution, installs) and restored from the cache.
-      - name: DuckDB version
-        id: duckdb
-        shell: bash
-        run: echo "version=$(uv run --frozen --all-extras python -c 'import duckdb; print(duckdb.__version__)')" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        with:
-          path: ~/.duckdb/extensions
-          key: duckdb-extensions-${{ runner.os }}-${{ runner.arch }}-${{ steps.duckdb.outputs.version }}
-      - run: uv run --frozen --all-extras pytest
+    uses: pedrobtz/py-actions/.github/workflows/tests.yml@v1
+    with:
+      linux: '["3.10", "3.11", "3.12", "3.13", "3.14"]'
+      windows: '["3.10", "3.11", "3.12", "3.13", "3.14"]'
+      # macOS runners are scarce, so macOS runs the oldest and newest Python only.
+      macos: '["3.10", "3.14"]'
+      lowest: "3.10"
+      uv-args: --all-extras
+      cache-path: ~/.duckdb/extensions
 
-  lowest:
+  base:
     if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
-    name: test (lowest direct dependencies)
+    name: the base install (lowest direct dependencies)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -112,17 +81,6 @@ jobs:
               raise SystemExit('dazapiz.duckdb ran without duckdb')
           print('dazapiz', dazapiz.__version__, 'imports without duckdb')
           "
-      # DuckDB's azure extension is downloaded once per DuckDB version (the one
-      # uv.lock, or the lowest resolution, installs) and restored from the cache.
-      - name: DuckDB version
-        id: duckdb
-        shell: bash
-        run: echo "version=$(uv run --resolution lowest-direct --isolated --all-extras python -c 'import duckdb; print(duckdb.__version__)')" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        with:
-          path: ~/.duckdb/extensions
-          key: duckdb-extensions-${{ runner.os }}-${{ runner.arch }}-${{ steps.duckdb.outputs.version }}
-      - run: uv run --resolution lowest-direct --isolated --all-extras pytest
 
   coverage:
     if: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci') }}
