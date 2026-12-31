@@ -66,8 +66,13 @@ jobs:
       - name: sdist and wheel leave out repository-only files
         shell: bash
         run: |
-          ! tar tzf dist/*.tar.gz | grep -E '/(\.agents|\.github|examples|typings)/|petstore-openapi|test_petstore_example'
-          ! unzip -l dist/*.whl | grep -E 'examples/|typings/|petstore|tests/'
+          # Not `! a | b`: bash -e ignores its failure on any line but the last.
+          if tar tzf dist/*.tar.gz | grep -E '/(\.agents|\.github|examples|typings)/|petstore-openapi|test_petstore_example'; then
+            echo "::error::the sdist has repository-only files"; exit 1
+          fi
+          if unzip -l dist/*.whl | grep -E 'examples/|typings/|petstore|tests/'; then
+            echo "::error::the wheel has repository-only files"; exit 1
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
